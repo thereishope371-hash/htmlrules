@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>RuBeacon · правила комфортной игры</title>
+    <!-- Font Awesome 6 (иконки в стиле iOS) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts: Inter + Unbounded + JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Unbounded:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* ===== СБРОС И ФУНДАМЕНТ ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.5;
+            transition: background-color 1s cubic-bezier(0.25, 1, 0.5, 1), color 0.8s ease;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            position: relative;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ===== АНИМИРОВАННЫЙ ФОН (ЧАСТИЦЫ) ===== */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.7;
+            transition: opacity 1.2s ease;
+            will-change: transform;
+        }
+
+        /* ===== ТЕМЫ ===== */
+        body.dark {
+            --bg-gradient-start: #0b0e14;
+            --bg-gradient-end: #1a1f2c;
+            --bg-primary: #0f131a;
+            --bg-secondary: #1d2533cc;
+            --bg-card: rgba(26, 32, 44, 0.9);
+            --bg-acrylic: rgba(20, 26, 38, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-highlight: rgba(255, 255, 255, 0.05);
+            --text-primary: #f0f4fe;
+            --text-secondary: #d0dcf0;
+            --text-muted: #8a99b5;
+            --accent-primary: #6fa3f0;
+            --accent-glow: #3d6eb0;
+            --accent-secondary: #a17df5;
+            --border-subtle: #2b3445;
+            --shadow-color: rgba(0, 0, 0, 0.7);
+            --code-bg: #1a2330;
+            --hero-overlay: radial-gradient(circle at 30% 40%, rgba(25, 40, 70, 0.7), rgba(5, 10, 20, 0.9) 80%);
+            --stat-bg: rgba(0, 0, 0, 0.3);
+            --contact-gradient: linear-gradient(145deg, #1e2a3a, #131a24);
+            --hero-title-gradient: linear-gradient(130deg, #ffffff, #ccdfff, #a6c1ff);
+            --feature-bg: linear-gradient(145deg, #1a2330, #0f1620);
+            --hero-badge-text: white;
+            --separator-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body.light {
+            --bg-gradient-start: #f4f9ff;
+            --bg-gradient-end: #e1eaf5;
+            --bg-primary: #f5faff;
+            --bg-secondary: #eef3fc;
+            --bg-card: rgba(255, 255, 255, 0.95);
+            --bg-acrylic: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(0, 30, 60, 0.1);
+            --glass-highlight: rgba(255, 255, 255, 0.9);
+            --text-primary: #0b1a2f;
+            --text-secondary: #1f2e48;
+            --text-muted: #3e5570;
+            --accent-primary: #1e4f8a;
+            --accent-glow: #3b82f6;
+            --accent-secondary: #7c4dff;
+            --border-subtle: #b0c6dd;
+            --shadow-color: rgba(0, 30, 60, 0.15);
+            --code-bg: #e9f0fa;
+            --hero-overlay: radial-gradient(circle at 80% 30%, rgba(255, 255, 255, 0.8), rgba(220, 235, 250, 0.7) 90%);
+            --stat-bg: rgba(255, 255, 255, 0.5);
+            --contact-gradient: linear-gradient(145deg, #ffffff, #f0f5ff);
+            --hero-title-gradient: linear-gradient(130deg, #0a2f5a, #1e4f8a, #0e3a6b);
+            --feature-bg: linear-gradient(145deg, #ffffff, #f0f5ff);
+            --hero-badge-text: #0b1a2f;
+            --separator-color: rgba(0, 30, 60, 0.1);
+        }
+
+        body {
+            background: linear-gradient(145deg, var(--bg-gradient-start), var(--bg-gradient-end));
+            background-attachment: fixed;
+            color: var(--text-primary);
+        }
+
+        body.light #particle-canvas {
+            opacity: 0.6;
+        }
+
+        /* ===== АКРИЛ И СТЕКЛО ===== */
+        .acrylic-card {
+            background: var(--bg-acrylic);
+            backdrop-filter: blur(18px) saturate(200%);
+            -webkit-backdrop-filter: blur(18px) saturate(200%);
+            border: 1px solid var(--glass-border);
+            border-radius: 36px;
+            box-shadow: 0 20px 40px -10px var(--shadow-color), inset 0 1px 1px var(--glass-highlight);
+            transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.6s ease;
+        }
+
+        .acrylic-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 32px 60px -12px var(--shadow-color), inset 0 1px 2px rgba(255,255,255,0.15);
+        }
+
+        .glass-panel {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            box-shadow: 0 20px 45px -15px var(--shadow-color);
+            transition: background 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        /* ===== КОНТЕЙНЕР ===== */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ===== ПЛАВНОЕ ПОЯВЛЕНИЕ ===== */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(45px);
+            transition: opacity 1.2s cubic-bezier(0.2, 0.9, 0.2, 1), transform 1.2s cubic-bezier(0.2, 0.9, 0.2, 1);
+        }
+
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===== ТОГГЛ ТЕМЫ ===== */
+        .theme-switch {
+            position: fixed;
+            top: 1.5rem;
+            right: 2rem;
+            z-index: 999;
+            display: flex;
+            gap: 0.6rem;
+            background: var(--bg-acrylic);
+            backdrop-filter: blur(24px);
+            padding: 0.6rem;
+            border-radius: 60px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            transition: background 0.6s ease, border-color 0.4s ease;
+        }
+
+        .theme-btn {
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding: 0.7rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .theme-btn i {
+            font-size: 1.3rem;
+            transition: transform 0.3s ease;
+        }
+
+        .theme-btn:hover i {
+            transform: rotate(15deg) scale(1.1);
+        }
+
+        .theme-btn.active-theme {
+            background: var(--accent-primary);
+            color: white;
+            box-shadow: 0 6px 18px var(--accent-glow);
+        }
+
+        /* ===== ГЕРО ===== */
+        .hero {
+            min-height: 70vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            border-radius: 0 0 60px 60px;
+            overflow: hidden;
+            margin-bottom: 3rem;
+            isolation: isolate;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background-image: url('https://images.unsplash.com/photo-1611597617098-9d92e70f1f33?q=80&w=1974&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center 30%;
+            filter: brightness(0.7) saturate(1.2);
+            z-index: -2;
+            transition: filter 0.8s ease;
+        }
+
+        body.light .hero-bg {
+            filter: brightness(0.95) saturate(1.1);
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: var(--hero-overlay);
+            z-index: -1;
+            transition: background 0.6s ease;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 1000px;
+            padding: 3rem 2rem;
+        }
+
+        .hero h1 {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 5.5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            background: var(--hero-title-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 40px var(--accent-glow), 0 10px 30px rgba(0,0,0,0.5);
+            margin-bottom: 1.2rem;
+            letter-spacing: -0.02em;
+            transition: text-shadow 0.5s ease, background 0.5s ease;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: var(--bg-acrylic);
+            backdrop-filter: blur(16px);
+            padding: 0.8rem 2.5rem;
+            border-radius: 80px;
+            font-size: 1.4rem;
+            font-weight: 500;
+            border: 1px solid var(--glass-border);
+            color: var(--hero-badge-text);
+            box-shadow: 0 20px 30px -10px black;
+            transition: background 0.4s ease, box-shadow 0.4s ease, color 0.4s ease;
+        }
+
+        .hero-badge i {
+            margin-right: 10px;
+            color: var(--accent-primary);
+            transition: color 0.3s ease;
+        }
+
+        /* ===== СЧЕТЧИК ДНЕЙ ===== */
+        .days-counter {
+            margin-top: 3rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .days-card {
+            background: var(--stat-bg);
+            backdrop-filter: blur(16px);
+            border-radius: 80px;
+            padding: 2rem 4rem;
+            border: 2px solid var(--accent-primary);
+            box-shadow: 0 0 40px var(--accent-glow);
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            animation: smoothGlow 4s infinite alternate ease-in-out;
+            transition: background 0.5s ease, border-color 0.4s ease, box-shadow 0.5s ease;
+        }
+
+        @keyframes smoothGlow {
+            0% { box-shadow: 0 0 20px var(--accent-glow); }
+            100% { box-shadow: 0 0 70px var(--accent-glow); }
+        }
+
+        .days-number {
+            font-size: 5rem;
+            font-weight: 800;
+            font-family: 'Unbounded', sans-serif;
+            color: var(--accent-primary);
+            line-height: 1;
+            text-shadow: 0 0 20px currentColor;
+            transition: color 0.4s ease, text-shadow 0.4s ease;
+        }
+
+        .days-label {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-top: 0.5rem;
+            transition: color 0.4s ease;
+        }
+
+        .days-description {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            transition: color 0.4s ease;
+        }
+
+        /* ===== СЕКЦИЯ ПРАВИЛ (ПЕРЕРАБОТАННАЯ, 6 ТАБОВ) ===== */
+        .rules-section {
+            padding: 2rem 0 4rem;
+        }
+
+        .section-header {
+            margin-bottom: 2.5rem;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .section-header h2 {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.01em;
+            transition: background 0.3s ease;
+        }
+
+        .rule-tabs-wrapper {
+            overflow-x: auto;
+            padding: 0.5rem 0 1.5rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent-primary) var(--bg-secondary);
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .rule-tabs {
+            display: flex;
+            gap: 1rem;
+            min-width: max-content;
+            background: var(--bg-acrylic);
+            backdrop-filter: blur(16px);
+            padding: 0.9rem 2rem;
+            border-radius: 80px;
+            border: 1px solid var(--glass-border);
+            transition: background 0.4s ease, border-color 0.4s ease;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+
+        .tab-btn i {
+            margin-right: 0.8rem;
+            font-size: 1.1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .tab-btn:hover i {
+            transform: translateX(3px);
+        }
+
+        .tab-btn:hover {
+            background: var(--bg-card);
+            color: var(--accent-primary);
+            border-color: var(--glass-border);
+        }
+
+        .tab-btn.active {
+            background: var(--accent-primary);
+            color: white;
+            box-shadow: 0 8px 25px var(--accent-glow);
+            border-color: transparent;
+        }
+
+        .rules-panel {
+            padding: 2.8rem;
+            background: var(--bg-acrylic);
+            backdrop-filter: blur(28px);
+            border-radius: 56px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 30px 50px -25px black;
+            transition: background 0.5s ease, box-shadow 0.5s ease;
+        }
+
+        .rule-content {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .rule-content.active-content {
+            display: block;
+            animation: smoothFadeIn 0.7s ease forwards;
+        }
+
+        @keyframes smoothFadeIn {
+            0% { opacity: 0; transform: translateY(15px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .rule-block {
+            margin-bottom: 2.5rem;
+            padding: 1.5rem 2rem;
+            background: var(--bg-card);
+            border-radius: 40px;
+            border: 1px solid var(--glass-border);
+            transition: background 0.4s ease, box-shadow 0.5s ease, transform 0.3s ease;
+        }
+
+        .rule-block:hover {
+            background: var(--bg-secondary);
+            box-shadow: 0 15px 35px -12px var(--accent-glow);
+            transform: scale(1.01);
+        }
+
+        .rule-title {
+            font-size: 2rem;
+            font-weight: 650;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 1.5rem;
+            color: var(--accent-primary);
+            border-bottom: 2px dashed var(--border-subtle);
+            padding-bottom: 0.8rem;
+            transition: color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .rule-text {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            padding-left: 1.5rem;
+            border-left: 4px solid var(--accent-primary);
+            transition: color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .rule-text p {
+            margin: 0.8rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .rule-text i {
+            color: var(--accent-primary);
+            font-size: 1.2rem;
+            min-width: 1.5rem;
+            text-align: center;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--code-bg);
+            padding: 0.2rem 0.8rem;
+            border-radius: 16px;
+            font-size: 0.95rem;
+            border: 1px solid var(--border-subtle);
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        /* ===== ПЕРЕРАБОТАННЫЙ БЛОК УНИКАЛЬНОСТЕЙ ===== */
+        .features-section {
+            margin: 4rem 0 2rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: var(--feature-bg);
+            border-radius: 48px;
+            padding: 2.5rem 1.8rem;
+            text-align: center;
+            border: 1px solid var(--glass-border);
+            transition: all 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+            box-shadow: 0 20px 35px -12px var(--shadow-color);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .feature-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 0%, var(--accent-primary), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            border-color: var(--accent-primary);
+            box-shadow: 0 30px 50px -15px var(--accent-glow);
+        }
+
+        .feature-card:hover::after {
+            opacity: 0.15;
+        }
+
+        .feature-icon {
+            font-size: 4rem;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.8rem;
+            transition: transform 0.5s ease;
+        }
+
+        .feature-card:hover .feature-icon {
+            transform: scale(1.15) rotate(3deg);
+        }
+
+        .feature-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .feature-desc {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        /* ===== РАЗДЕЛИТЕЛЬ МЕЖДУ ОСОБЕННОСТЯМИ И КОНТАКТАМИ ===== */
+        .section-divider {
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-primary), var(--accent-secondary), transparent);
+            margin: 3rem 0 2rem;
+            opacity: 0.5;
+        }
+
+        /* ===== КОНТАКТНЫЙ БЛОК ===== */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            margin: 2rem 0 4rem;
+        }
+
+        .contact-card {
+            background: var(--contact-gradient);
+            border-radius: 40px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 15px 30px -10px var(--shadow-color);
+            backdrop-filter: blur(10px);
+        }
+
+        .contact-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            transform: scaleX(0);
+            transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.4, 1);
+        }
+
+        .contact-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            border-color: var(--accent-primary);
+            box-shadow: 0 35px 60px -18px var(--accent-glow);
+        }
+
+        .contact-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .contact-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--bg-acrylic);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+            color: var(--accent-primary);
+            border: 2px solid var(--accent-primary);
+            transition: all 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+            margin-bottom: 0.5rem;
+        }
+
+        .contact-card:hover .contact-icon {
+            background: var(--accent-primary);
+            color: white;
+            transform: rotate(8deg) scale(1.15);
+            border-color: transparent;
+        }
+
+        .contact-card .big {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transition: background 0.3s ease;
+        }
+
+        .contact-card .sub {
+            font-size: 1rem;
+            opacity: 0.9;
+            background: var(--bg-acrylic);
+            padding: 0.5rem 1.2rem;
+            border-radius: 60px;
+            backdrop-filter: blur(6px);
+            word-break: break-word;
+            max-width: 100%;
+            border: 1px solid var(--glass-border);
+            transition: background 0.4s ease, border-color 0.4s ease;
+        }
+
+        .contact-note {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 0.3rem;
+            transition: color 0.3s ease;
+        }
+
+        /* ===== АДАПТАЦИЯ ===== */
+        @media (max-width: 1200px) {
+            .hero h1 { font-size: 4.5rem; }
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 992px) {
+            .hero h1 { font-size: 3.8rem; }
+            .section-header h2 { font-size: 2.5rem; }
+            .contact-grid { grid-template-columns: repeat(2, 1fr); }
+            .days-number { font-size: 4rem; }
+            .days-card { padding: 1.8rem 3rem; }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.8rem; }
+            .hero-badge { font-size: 1.1rem; padding: 0.6rem 1.5rem; }
+            .section-header h2 { font-size: 2rem; }
+            .rule-tabs { padding: 0.7rem 1rem; }
+            .tab-btn { padding: 0.7rem 1rem; font-size: 0.9rem; }
+            .rule-title { font-size: 1.5rem; }
+            .rule-text { font-size: 1rem; }
+            .days-number { font-size: 3rem; }
+            .days-card { padding: 1.5rem 2rem; }
+            .days-label { font-size: 1.2rem; }
+            .days-description { font-size: 1rem; }
+            .features-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 576px) {
+            .container { padding: 0 1rem; }
+            .hero h1 { font-size: 2.2rem; }
+            .hero-badge { font-size: 0.9rem; padding: 0.5rem 1rem; }
+            .contact-grid { grid-template-columns: 1fr; }
+            .theme-switch { top: 1rem; right: 1rem; }
+            .theme-btn { padding: 0.4rem 1rem; font-size: 1rem; }
+            .days-card { width: 100%; }
+        }
+
+        /* футер */
+        footer {
+            text-align: center;
+            padding: 2.5rem 2rem 2rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-subtle);
+            margin-top: 2rem;
+            transition: color 0.3s ease, border-color 0.3s ease;
+        }
+
+        footer i {
+            color: var(--accent-primary);
+            margin: 0 6px;
+            transition: color 0.3s ease;
+        }
+
+        footer a {
+            color: inherit;
+            text-decoration: none;
+            border-bottom: 1px dotted;
+            transition: color 0.3s ease, border-bottom-color 0.3s ease;
+        }
+
+        footer a:hover {
+            color: var(--accent-primary);
+            border-bottom-color: var(--accent-primary);
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- ПЕРЕКЛЮЧАТЕЛЬ ТЕМ -->
+    <div class="theme-switch">
+        <button id="btn-dark" class="theme-btn"><i class="fas fa-moon"></i> Тьма</button>
+        <button id="btn-light" class="theme-btn"><i class="fas fa-sun"></i> Свет</button>
+    </div>
+
+    <!-- ГЕРО -->
+    <section class="hero fade-up">
+        <div class="hero-bg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1>RuBeacon<br><span style="font-size: 0.5em; font-family: Inter; font-weight: 300; letter-spacing: 6px;">ПРАВИЛА КОМФОРТНОЙ ИГРЫ</span></h1>
+            <div class="hero-badge">
+                <i class="fas fa-cube"></i> ванильный грифер · приват · экономика · префиксы
+            </div>
+
+            <!-- СЧЕТЧИК ДНЕЙ -->
+            <div class="days-counter">
+                <div class="days-card">
+                    <span class="days-number" id="days-count">0</span>
+                    <span class="days-label">дней</span>
+                    <span class="days-description">развиваемся с 24.02.25</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- БЛОК ПРАВИЛ (ПЕРЕРАБОТАННЫЙ) -->
+        <section class="rules-section fade-up">
+            <div class="section-header">
+                <h2><i class="fas fa-shield-halded"></i> Свод правил</h2>
+                <span class="acrylic-card" style="padding: 0.6rem 1.8rem;"><i class="fas fa-scroll"></i> версия 15.11.25</span>
+            </div>
+
+            <div class="rule-tabs-wrapper">
+                <div class="rule-tabs">
+                    <button class="tab-btn active" data-tab="novice"><i class="fas fa-seedling"></i> Новичкам</button>
+                    <button class="tab-btn" data-tab="grief"><i class="fas fa-hammer"></i> Гриферство</button>
+                    <button class="tab-btn" data-tab="economy"><i class="fas fa-coins"></i> Экономика</button>
+                    <button class="tab-btn" data-tab="chat"><i class="fas fa-comment"></i> Чат</button>
+                    <button class="tab-btn" data-tab="punish"><i class="fas fa-ban"></i> Наказания</button>
+                    <button class="tab-btn" data-tab="rewards"><i class="fas fa-crown"></i> Награды</button>
+                </div>
+            </div>
+
+            <div class="rules-panel">
+                <!-- ТАБ 1: НОВИЧКАМ (приваты, дома, неактив, роли, ник, взлом) -->
+                <div id="novice" class="rule-content active-content">
+                    <div class="rule-block">
+                        <div class="rule-title"><i class="fas fa-home"></i> Приваты и дома</div>
+                        <div class="rule-text">
+                            <p><i class="fas fa-cube"></i> <span class="mono">/rg claim</span> — один приват до 100 000 блоков.</p>
+                            <p><i class="fas fa-clock"></i> Неактив 3 недели → приват может быть снят.</p>
+                            <p><i class="fas fa-bed"></i> До 3 домов (<span class="mono">/sethome</span>).</p>
+                        </div>
+                    </div>
+                    <div class="rule-block">
+                        <div class="rule-title"><i class="fas fa-user-tie"></i> Роли администрации</div>
+                        <div class="rule-text">
+                            <p>[Admin] — глава сервера.</p>
+                            <p>[Moder] — Sheriff, Tech, Event.</p>
+                            <p>[Helper] — помощь игрокам, мут до 3ч (желтый префикс ✶🔧🎮).</p>
+                        </div>
+                    </div>
+                    <div class="rule-block">
+                        <div class="rule-title"><i class="fas fa-user-lock"></i> Важные правила</div>
+                        <div class="rule-text">
+                            <p><i class="fas fa-hashtag"></i> Никнейм без нарушений — пред/бан 1-30д.</p>
+                            <p><i class="fas fa-skull"></i> Взлом аккаунта / доступ к чужим приватам — перманентный бан IP.</p>
+                            <p><i class="fas fa-handshake"></i> Соучастие = то же наказание.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 2: ГРИФЕРСТВО (строительство, ущерб, дюп) -->
+                <div id="grief" class="rule-content">
+                    <div class="rule-block">
+                        <div class="rule-title"><i class="fas fa-hammer"></i> 3. Игровой процесс</div>
+                        <div class="rule-text">
+                            <p><i class="fas fa-home"></i> <strong>3.1 Строительство</strong> — запрещены лавокасты, непристойное, провокации (бан 1-30д).</p>
+                            <p><i class="fas fa-explosion"></i> <strong>3.2 Ущерб</strong> — гриферство в привате запрещено (бан 1-30д). Вне приватов — разрешено, но не личная месть.</p>
+                            <p><i class="fas fa-copy"></i> <strong>3.3 Дюп / баги</strong> — клонирование предметов, эксплуатация (бан 1-30д). Обязательно сообщать админам.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 3: ЭКОНОМИКА (алмазы, аукцион) -->
+                <div id="economy" class="rule-content">
+                    <div class="rule-block">
+                        <div class="rule-title"><i class="fas fa-coins"></i> Экономика и аукцион</div>
+                        <div class="rule-text">
+                            <p><i class="fas fa-gem"></i> Валюта — алмазы (курс 1:1).</p>
+                            <p><i class="fas fa-store"></i> Аукцион: 27 слотов на аккаунт.</p>
+                            <p><i class="fas fa-chart-line"></i> <strong>3.4 Экономика</strong> — манипуляции аукционом (флуд слотами) — конфискация + бан 1-7д.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 4: ЧАТ (полный раздел 4) -->
+                <div id="chat" class="rule-content">
+                    <div class="rule-block">
+                        <div class="rule-title"><i class="fas fa-comments"></i> 4. Общение в чате</div>
+                        <div class="rule-text">
+                            <p><i class="fas fa-ad"></i> 4.1 Реклама серверов — бан 1-30д (обсуждение без агрессии можно).</p>
+                            <p><i class="fas fa-hand-holding-heart"></i> 4.2 Выпрашивание — мут 30м–1д.</p>
+                            <p><i class="fas fa-undo-alt"></i> 4.3 Обход мута — мут 3ч / IP-бан.</p>
+                            <p><i class="fas fa-message"></i> 4.4 Спам/флуд — мут 30м–3ч.</p>
+                            <p><i class="fas fa-face-angry"></i> 4.5 Оскорбления (мат/унижения) — мут 30м–1д, повтор 3ч–7д. Субъективная обидчивость не критерий.</p>
+                            <p><i class="fas fa-user-shield"></i> 4.6 Неуважение к администрации — мут 3ч–7д / бан до 30д.</p>
+                            <p><i class="fas fa-id-card"></i> 4.8 Личные данные / харассмент — бан 7-30д + доклад админу.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 5: НАКАЗАНИЯ (все виды + обход) -->
+                <div id="punish" class="rule-content">
+                    <div class="rule-block">
+                        <div class="rule-title"><i class="fas fa-gavel"></i> 5. Наказания и процедуры</div>
+                        <div class="rule-text">
+                            <p><i class="fas fa-exclamation-triangle"></i> Предупреждение → Мут (30м–7д) → Бан (3ч–перманент).</p>
+                            <p>Все наказания (кроме перманента) докладываются [Admin] с доказательствами. Перманентный бан только админом.</p>
+                            <p>Хелперы могут мутить до 3 часов, докладывают модераторам.</p>
+                            <p>Возможна замена мута/бана до 24ч на тюрьму.</p>
+                        </div>
+                    </div>
+                    <div class="rule-block">
+                        <div class="rule-title"><i class="fas fa-redo-alt"></i> Обход и повторные нарушения</div>
+                        <div class="rule-text">
+                            <p><span class="mono">2.4</span> Обход правил / лазейки, провокации, отпугивание новичков — мут/бан 3ч–30д, перманент за повтор.</p>
+                            <p><span class="mono">2.5-2.7</span> Препятствие админам, невыполнение требований, беспорядки — мут/бан 3ч–30д.</p>
+                            <p><span class="mono">2.8</span> Повторные нарушения — перманент.</p>
+                            <p><span class="mono">2.9</span> Обход наказаний (альты) — перманент.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ТАБ 6: НАГРАДЫ (префиксы, киты) -->
+                <div id="rewards" class="rule-content">
+                    <div class="rule-block">
+                        <div class="rule-title"><i class="fas fa-medal"></i> Префиксы за вайпы</div>
+                        <div class="rule-text">
+                            <p><i class="fas fa-crown"></i> Второй вайп подряд — [Old] + kit old.</p>
+                            <p><i class="fas fa-crown"></i> Третий вайп подряд — [Expert] + kit expert.</p>
+                            <p><i class="fas fa-crown"></i> Четвёртый вайп подряд — [Master] + kit master.</p>
+                            <p><i class="fas fa-times-circle"></i> <strong>3.5 Киты</strong> — продажа китов — лишение префикса + бан 7-30д.</p>
+                            <p><i class="fas fa-lightbulb"></i> Рекомендации (раздел 6): помогать новичкам, уважать субординацию, сообщать о багах.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ПЕРЕРАБОТАННЫЙ БЛОК УНИКАЛЬНОСТЕЙ -->
+        <section class="features-section fade-up">
+            <div class="section-header">
+                <h2><i class="fas fa-star"></i> Особенности RuBeacon</h2>
+                <span class="acrylic-card" style="padding: 0.6rem 1.8rem;"><i class="fas fa-gem"></i> уникальный опыт</span>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-tree"></i></div>
+                    <div class="feature-title">100+ биомов</div>
+                    <div class="feature-desc">Исследуйте новые, полностью переработанные биомы с уникальной флорой и фауной</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-dungeon"></i></div>
+                    <div class="feature-title">Переработанные данжи</div>
+                    <div class="feature-desc">Улучшенные подземелья с новыми мобами, лутом и испытаниями</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-gem"></i></div>
+                    <div class="feature-title">Алмазная экономика</div>
+                    <div class="feature-desc">Уникальная система: алмазы = валюта (1:1), аукцион, магазины</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                    <div class="feature-title">Приват 100k блоков</div>
+                    <div class="feature-desc">Каждому игроку — один приват до 100 000 блоков, защита от гриферов</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ВИЗУАЛЬНЫЙ РАЗДЕЛИТЕЛЬ -->
+        <div class="section-divider"></div>
+
+        <!-- КОНТАКТНЫЙ БЛОК -->
+        <div class="contact-grid fade-up">
+            <!-- IP скоро -->
+            <div class="contact-card" onclick="void(0)">
+                <div class="contact-icon"><i class="fas fa-server"></i></div>
+                <div class="big">IP скоро</div>
+                <div class="sub"><span class="mono">play.rubeacon.ru</span></div>
+                <div class="contact-note"><i class="fas fa-hourglass-half"></i> ожидайте открытие</div>
+            </div>
+            <!-- Telegram канал -->
+            <div class="contact-card" onclick="window.open('https://t.me/RuBeaconMC','_blank')">
+                <div class="contact-icon"><i class="fab fa-telegram-plane"></i></div>
+                <div class="big">Telegram</div>
+                <div class="sub">t.me/RuBeaconMC</div>
+                <div class="contact-note"><i class="fas fa-arrow-up-right-from-square"></i> канал</div>
+            </div>
+            <!-- ВКонтакте -->
+            <div class="contact-card" onclick="window.open('https://vk.com/rubeaconmc','_blank')">
+                <div class="contact-icon"><i class="fab fa-vk"></i></div>
+                <div class="big">VKontakte</div>
+                <div class="sub">vk.com/rubeaconmc</div>
+                <div class="contact-note"><i class="fas fa-arrow-up-right-from-square"></i> сообщество</div>
+            </div>
+            <!-- Поддержка бот -->
+            <div class="contact-card" onclick="window.open('https://t.me/RuBeaconmc_bot','_blank')">
+                <div class="contact-icon"><i class="fas fa-robot"></i></div>
+                <div class="big">Поддержка</div>
+                <div class="sub">@RuBeaconmc_bot</div>
+                <div class="contact-note"><i class="fas fa-headset"></i> бот 24/7</div>
+            </div>
+        </div>
+
+        <!-- Футер -->
+        <footer class="fade-up">
+            <p>
+                <i class="fab fa-vk"></i> <a href="https://vk.com/rubeaconmc" target="_blank">vk.com/rubeaconmc</a>
+                <i class="fas fa-circle" style="font-size: 0.3rem; vertical-align: middle; margin: 0 1rem;"></i>
+                <i class="fas fa-shield-alt"></i> правила действуют с 15.11.25
+                <i class="fas fa-circle" style="font-size: 0.3rem; vertical-align: middle; margin: 0 1rem;"></i>
+                <i class="fas fa-crown"></i> #RuBeacon
+            </p>
+        </footer>
+    </div>
+
+    <!-- JS: определение системной темы, частицы, счетчик, табы -->
+    <script>
+        (function() {
+            // ===== ОПРЕДЕЛЕНИЕ СИСТЕМНОЙ ТЕМЫ =====
+            const body = document.body;
+            const btnDark = document.getElementById('btn-dark');
+            const btnLight = document.getElementById('btn-light');
+
+            function setTheme(theme) {
+                if (theme === 'light') {
+                    body.classList.remove('dark');
+                    body.classList.add('light');
+                    btnDark.classList.remove('active-theme');
+                    btnLight.classList.add('active-theme');
+                } else {
+                    body.classList.remove('light');
+                    body.classList.add('dark');
+                    btnLight.classList.remove('active-theme');
+                    btnDark.classList.add('active-theme');
+                }
+                localStorage.setItem('rubeacon-theme', theme);
+            }
+
+            const savedTheme = localStorage.getItem('rubeacon-theme');
+            if (savedTheme) {
+                setTheme(savedTheme);
+            } else {
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                setTheme(prefersDark ? 'dark' : 'light');
+            }
+
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+                if (!localStorage.getItem('rubeacon-theme')) {
+                    setTheme(e.matches ? 'dark' : 'light');
+                }
+            });
+
+            btnDark.addEventListener('click', () => setTheme('dark'));
+            btnLight.addEventListener('click', () => setTheme('light'));
+
+            // ===== ПЛАВНЫЙ АНИМИРОВАННЫЙ ФОН (ЧАСТИЦЫ С МЕРЦАНИЕМ) =====
+            const canvas = document.getElementById('particle-canvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let particles = [];
+            const PARTICLE_COUNT = 100;
+            let mouseX = null, mouseY = null;
+            let mouseActive = false;
+            let time = 0;
+
+            window.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                mouseActive = true;
+            });
+
+            window.addEventListener('mouseleave', () => {
+                mouseActive = false;
+            });
+
+            function initParticles() {
+                particles = [];
+                for (let i = 0; i < PARTICLE_COUNT; i++) {
+                    particles.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        vx: (Math.random() - 0.5) * 0.15,
+                        vy: (Math.random() - 0.5) * 0.15,
+                        radius: Math.random() * 5 + 2,
+                        baseOpacity: Math.random() * 0.4 + 0.2,
+                        speedFactor: Math.random() * 0.5 + 0.5,
+                        flickerSpeed: Math.random() * 0.02 + 0.01,
+                    });
+                }
+            }
+
+            function resizeCanvas() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+                initParticles();
+            }
+
+            function drawParticles() {
+                ctx.clearRect(0, 0, width, height);
+                const isLight = body.classList.contains('light');
+                time += 0.01;
+                
+                if (mouseActive && mouseX !== null && mouseY !== null) {
+                    const repulsionRadius = 160;
+                    const force = 0.4;
+                    particles.forEach(p => {
+                        const dx = p.x - mouseX;
+                        const dy = p.y - mouseY;
+                        const dist = Math.sqrt(dx*dx + dy*dy);
+                        if (dist < repulsionRadius) {
+                            const angle = Math.atan2(dy, dx);
+                            const strength = (repulsionRadius - dist) / repulsionRadius * force;
+                            p.vx += Math.cos(angle) * strength;
+                            p.vy += Math.sin(angle) * strength;
+                        }
+                    });
+                }
+
+                particles.forEach(p => {
+                    const flicker = 0.7 + 0.3 * Math.sin(time * p.flickerSpeed * 10 + p.x);
+                    let opacity = p.baseOpacity * flicker;
+                    
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    
+                    if (isLight) {
+                        ctx.fillStyle = `rgba(30, 79, 138, ${opacity * 0.9})`;
+                    } else {
+                        ctx.fillStyle = `rgba(111, 163, 240, ${opacity})`;
+                    }
+                    ctx.fill();
+                    
+                    p.x += p.vx * p.speedFactor;
+                    p.y += p.vy * p.speedFactor;
+                    
+                    p.vx *= 0.99;
+                    p.vy *= 0.99;
+                    
+                    if (p.x < 0) { p.x = 0; p.vx *= -0.4; }
+                    if (p.x > width) { p.x = width; p.vx *= -0.4; }
+                    if (p.y < 0) { p.y = 0; p.vy *= -0.4; }
+                    if (p.y > height) { p.y = height; p.vy *= -0.4; }
+                });
+                
+                requestAnimationFrame(drawParticles);
+            }
+
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+            drawParticles();
+
+            // ===== СЧЕТЧИК ДНЕЙ С 24.02.2025 =====
+            function updateDaysCounter() {
+                const startDate = new Date(2025, 1, 24);
+                const today = new Date();
+                startDate.setHours(0,0,0,0);
+                today.setHours(0,0,0,0);
+                const diffTime = today - startDate;
+                const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+                return diffDays >= 0 ? diffDays : 0;
+            }
+
+            const daysElement = document.getElementById('days-count');
+            const targetDays = updateDaysCounter();
+            
+            let currentDays = 0;
+            const step = Math.ceil(targetDays / 50);
+            function animateCounter() {
+                if (currentDays < targetDays) {
+                    currentDays = Math.min(currentDays + step, targetDays);
+                    daysElement.innerText = currentDays;
+                    requestAnimationFrame(animateCounter);
+                } else {
+                    daysElement.innerText = targetDays;
+                }
+            }
+            animateCounter();
+
+            // ===== ТАБЫ (6 штук) =====
+            const tabs = document.querySelectorAll('.tab-btn');
+            const contents = {
+                novice: document.getElementById('novice'),
+                grief: document.getElementById('grief'),
+                economy: document.getElementById('economy'),
+                chat: document.getElementById('chat'),
+                punish: document.getElementById('punish'),
+                rewards: document.getElementById('rewards')
+            };
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    Object.values(contents).forEach(c => {
+                        c.classList.remove('active-content');
+                        c.style.opacity = '0';
+                    });
+                    
+                    const target = tab.dataset.tab;
+                    if (contents[target]) {
+                        contents[target].classList.add('active-content');
+                        setTimeout(() => {
+                            contents[target].style.opacity = '1';
+                        }, 10);
+                    }
+                });
+            });
+
+            // ===== INTERSECTION OBSERVER =====
+            const faders = document.querySelectorAll('.fade-up');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+
+            faders.forEach(el => observer.observe(el));
+
+            window.addEventListener('load', () => {
+                faders.forEach(el => {
+                    const rect = el.getBoundingClientRect();
+                    if (rect.top < window.innerHeight - 80) el.classList.add('visible');
+                });
+            });
+            setTimeout(() => {
+                document.querySelectorAll('.fade-up').forEach(el => {
+                    if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('visible');
+                });
+            }, 200);
+        })();
+    </script>
+</body>
+</html>
